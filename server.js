@@ -53,21 +53,25 @@ function catalogDef(type, id, name) {
   };
 }
 
-function genreCatalogs(type, label) {
-  return GENRES.map(([slug, pt]) => catalogDef(type, `prisma-${type}-${slug}`, `Prisma • ${label} • ${pt}`));
+function genreCatalogs(type) {
+  return GENRES.map(([slug, pt]) => catalogDef(
+    type,
+    `prisma-${type}-${slug}`,
+    type === 'series' ? `${pt} Séries Prisma` : `${pt} Prisma`,
+  ));
 }
 
 // A ordem abaixo é a ordem das fileiras no Stremio.
 const CATALOGS = [
-  catalogDef('movie', 'prisma-movie-lancamentos', 'Prisma • Filmes • Lançamentos'),
-  catalogDef('series', 'prisma-series-lancamentos', 'Prisma • Séries • Lançamentos'),
-  catalogDef('tv', 'prisma-canais-abertos', 'Prisma • Canais Abertos Oficiais'),
-  catalogDef('movie', 'prisma-movie-populares', 'Prisma • Filmes • Populares'),
-  catalogDef('series', 'prisma-series-populares', 'Prisma • Séries • Populares'),
-  ...genreCatalogs('movie', 'Filmes'),
-  ...genreCatalogs('series', 'Séries'),
-  catalogDef('movie', 'prisma-classicos-livres', 'Prisma • Clássicos Livres'),
-  catalogDef('movie', 'prisma-animacoes-livres', 'Prisma • Animações Livres'),
+  catalogDef('movie', 'prisma-movie-lancamentos', 'Lançamentos Prisma'),
+  catalogDef('series', 'prisma-series-lancamentos', 'Lançamentos Séries Prisma'),
+  catalogDef('tv', 'prisma-canais-abertos', 'TV Ao Vivo Prisma'),
+  catalogDef('movie', 'prisma-movie-populares', 'Populares Prisma'),
+  catalogDef('series', 'prisma-series-populares', 'Populares Séries Prisma'),
+  ...genreCatalogs('movie'),
+  ...genreCatalogs('series'),
+  catalogDef('movie', 'prisma-classicos-livres', 'Clássicos Prisma'),
+  catalogDef('movie', 'prisma-animacoes-livres', 'Animações Prisma'),
 ];
 
 const CHANNELS = [
@@ -85,6 +89,7 @@ const CHANNELS = [
     service: '+SBT',
     description: 'SBT ao vivo no serviço oficial +SBT, gratuito com cadastro.',
     url: 'https://mais.sbt.com.br/',
+    m3u: 'https://dai.google.com/linear/hls/event/Gmgmn9icSMOL6TAePageWQ/master.m3u8',
     genres: ['TV aberta', 'Ao vivo'],
   },
   {
@@ -101,6 +106,7 @@ const CHANNELS = [
     service: 'Bandplay',
     description: 'Band ao vivo no Bandplay, serviço oficial da emissora.',
     url: 'https://www.band.com.br/ao-vivo',
+    m3u: 'https://evpp.mm.uol.com.br/geob_band/band/playlist.m3u8',
     genres: ['TV aberta', 'Ao vivo'],
   },
   {
@@ -109,6 +115,7 @@ const CHANNELS = [
     service: 'RedeTV! oficial',
     description: 'Programação da RedeTV! no site oficial da emissora.',
     url: 'https://www.redetv.com.br/',
+    m3u: 'https://evpp.mm.uol.com.br/redetv1/redetv1/playlist.m3u8',
     genres: ['TV aberta', 'Ao vivo'],
   },
   {
@@ -117,6 +124,7 @@ const CHANNELS = [
     service: 'Cultura Play',
     description: 'TV Cultura ao vivo e acervo cultural no serviço oficial da emissora.',
     url: 'https://cultura.uol.com.br/aovivo/',
+    m3u: 'https://player-tvcultura.stream.uol.com.br/live/tvcultura.m3u8',
     genres: ['TV pública', 'Cultura', 'Infantil'],
   },
   {
@@ -125,6 +133,7 @@ const CHANNELS = [
     service: 'TV Brasil Play / EBC',
     description: 'Canal público da EBC, com conteúdo educativo, cultural, jornalístico e infantil.',
     url: 'https://tvbrasil.ebc.com.br/',
+    m3u: 'https://tvbrasil-stream.ebc.com.br/index.m3u8',
     genres: ['TV pública', 'Educação', 'Infantil'],
   },
   {
@@ -133,9 +142,38 @@ const CHANNELS = [
     service: 'EBC',
     description: 'Canal oficial do governo federal, produzido pela Empresa Brasil de Comunicação.',
     url: 'https://canalgov.ebc.com.br/',
+    m3u: 'https://canalgov-stream.ebc.com.br/index.m3u8',
     genres: ['TV pública', 'Jornalismo'],
   },
+  {
+    id: 'canal-educacao',
+    name: 'Canal Educação',
+    service: 'EBC / MEC',
+    description: 'Canal público de educação do MEC, operado pela EBC.',
+    url: 'https://canaleducacao.ebc.com.br/',
+    m3u: 'https://canaleducacao-stream.ebc.com.br/index.m3u8',
+    genres: ['TV pública', 'Educação', 'Infantil'],
+  },
+  {
+    id: 'tv-camara',
+    name: 'TV Câmara',
+    service: 'Câmara dos Deputados',
+    description: 'Transmissões oficiais da Câmara dos Deputados.',
+    url: 'https://www.camara.leg.br/tv/',
+    m3u: 'https://stream3.camara.gov.br/tv1/manifest.m3u8',
+    genres: ['TV pública', 'Legislativo'],
+  },
+  {
+    id: 'sbt-news',
+    name: 'SBT News',
+    service: 'SBT News',
+    description: 'Canal de jornalismo do SBT, ao vivo.',
+    url: 'https://sbtnews.sbt.com.br/',
+    m3u: 'https://dai.google.com/linear/hls/event/1XSOdtQ0SH2G8OEmEfGgjQ/master.m3u8',
+    genres: ['Jornalismo', 'Ao vivo'],
+  },
 ];
+
 
 function sendJson(res, status, value) {
   const body = JSON.stringify(value);
@@ -333,7 +371,7 @@ function channelMeta(channel, origin) {
     posterShape: 'landscape',
     background: `${origin}/logo.jpg`,
     logo: `${origin}/logo.jpg`,
-    description: `${channel.description} Toque em assistir para abrir o serviço oficial: ${channel.service}.`,
+    description: channel.m3u ? `${channel.description} Toque em assistir para reproduzir o sinal ao vivo (M3U/HLS) direto no Stremio.` : `${channel.description} Toque em assistir para abrir o serviço oficial: ${channel.service}.`,
     genres: channel.genres,
     website: channel.url,
   };
@@ -461,28 +499,50 @@ function channelById(id) {
 }
 
 function channelStream(channel) {
-  return {
-    streams: [
-      {
-        name: `Prisma TV\n${channel.service}`,
-        title: [
-          `${channel.name} ao vivo`,
-          `🌐 Servidor oficial: ${channel.service}`,
-          '✅ Canal aberto oficial, sem torrent',
-          'ℹ️ Abre no serviço da emissora; pode pedir conta gratuita conforme o canal.',
-        ].join('\n'),
-        externalUrl: channel.url,
-      },
-    ],
-  };
+  const streams = [];
+  if (channel.m3u) {
+    streams.push({
+      name: 'Prisma TV\nAo vivo M3U',
+      title: [
+        `${channel.name} ao vivo`,
+        '▶️ Reproduz direto no Stremio (M3U/HLS)',
+        `🌐 Servidor oficial: ${channel.service}`,
+        '✅ Canal aberto oficial, sem torrent',
+      ].join('\n'),
+      url: channel.m3u,
+      behaviorHints: { notWebReady: false },
+    });
+  }
+  streams.push({
+    name: `Prisma TV\n${channel.service}`,
+    title: [
+      `${channel.name} ao vivo`,
+      `🌐 Servidor oficial: ${channel.service}`,
+      '✅ Canal aberto oficial, sem torrent',
+      channel.m3u
+        ? 'ℹ️ Opção reserva: abre no serviço da emissora.'
+        : 'ℹ️ Abre no serviço da emissora; pode pedir conta gratuita conforme o canal.',
+    ].join('\n'),
+    externalUrl: channel.url,
+  });
+  return { streams };
+}
+
+function channelsPlaylist() {
+  const lines = ['#EXTM3U'];
+  CHANNELS.filter((channel) => channel.m3u).forEach((channel) => {
+    lines.push(`#EXTINF:-1 group-title="TV Ao Vivo Prisma",${channel.name}`);
+    lines.push(channel.m3u);
+  });
+  return `${lines.join('\n')}\n`;
 }
 
 function manifest(origin) {
   return {
     id: 'br.prisma.catalogo.livre',
-    version: '2.0.0',
+    version: '2.1.0',
     name: 'Prisma Catálogo',
-    description: 'Plugin do Stremio com filmes e séries já lançados organizados em Lançamentos, Populares, Ação, Ficção Científica, Comédia, Drama e outros gêneros, canais abertos oficiais e clássicos livres. Sem torrent.',
+    description: 'Plugin do Stremio com filmes e séries já lançados organizados em Lançamentos, Populares, Ação, Ficção Científica, Comédia, Drama e outros gêneros, canais de TV ao vivo com reprodução M3U/HLS direta no Stremio e clássicos livres. Sem torrent.',
     logo: `${origin}/logo.jpg`,
     background: `${origin}/logo.jpg`,
     resources: [
@@ -562,7 +622,16 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === '/' || pathname === '/configure') return sendHtml(res, landing(origin));
     if (pathname === '/manifest.json') return sendJson(res, 200, manifest(origin));
-    if (pathname === '/health') return sendJson(res, 200, { ok: true, addon: 'Prisma Catálogo', version: '2.0.0' });
+    if (pathname === '/canais.m3u') {
+      res.writeHead(200, {
+        'Content-Type': 'audio/x-mpegurl; charset=utf-8',
+        'Access-Control-Allow-Origin': '*',
+        'Cache-Control': 'public, max-age=300',
+      });
+      res.end(channelsPlaylist());
+      return;
+    }
+    if (pathname === '/health') return sendJson(res, 200, { ok: true, addon: 'Prisma Catálogo', version: '2.1.0' });
     if (pathname === '/logo.jpg') {
       const candidates = [
         path.join(__dirname, 'public', 'logo.jpg'),

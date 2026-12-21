@@ -2,29 +2,22 @@
 
 Plugin do Stremio com catálogo de **filmes e séries já lançados**, organizado nesta ordem:
 
-1. Filmes • Lançamentos
-2. Séries • Lançamentos
-3. Canais Abertos Oficiais
-4. Filmes • Populares
-5. Séries • Populares
-6. Filmes por gênero: Ação, Ficção Científica, Comédia, Drama, Terror, Animação, Família, Romance, Crime, Aventura, Fantasia, Suspense, Documentário, Mistério, Guerra e Faroeste
-7. Séries pelos mesmos gêneros
-8. Clássicos Livres e Animações Livres
+1. Lançamentos Prisma
+2. Lançamentos Séries Prisma
+3. TV Ao Vivo Prisma
+4. Populares Prisma
+5. Populares Séries Prisma
+6. Filmes por gênero: Ação Prisma, Ficção Científica Prisma, Comédia Prisma, Drama Prisma, Terror Prisma, Animação Prisma, Família Prisma, Romance Prisma, Crime Prisma, Aventura Prisma, Fantasia Prisma, Suspense Prisma, Documentário Prisma, Mistério Prisma, Guerra Prisma e Faroeste Prisma
+7. Séries pelos mesmos gêneros, como Ação Séries Prisma
+8. Clássicos Prisma e Animações Prisma
 
-## Canais abertos oficiais
+## TV ao vivo (M3U/HLS)
 
-O catálogo de canais abre o serviço oficial de cada emissora:
+Na versão 2.1.0, os canais com sinal público em M3U/HLS reproduzem **direto no Stremio**: SBT, Band, RedeTV!, TV Cultura, TV Brasil, Canal Gov, Canal Educação, TV Câmara e SBT News. Cada um também mantém a opção reserva de abrir o serviço oficial da emissora.
 
-- TV Globo — Globoplay
-- SBT — +SBT
-- Record — RecordPlus
-- Band — Bandplay
-- RedeTV!
-- TV Cultura — Cultura Play
-- TV Brasil — EBC
-- Canal Gov — EBC
+TV Globo (Globoplay) e Record (RecordPlus) protegem o sinal com conta gratuita e região, então continuam abrindo o serviço oficial.
 
-Alguns serviços pedem conta gratuita e a disponibilidade do sinal ao vivo depende da região e das regras da emissora. O addon não extrai nem redistribui o sinal; ele apenas abre o endereço oficial.
+A lista M3U dos canais que tocam direto também fica em `/canais.m3u` no endereço público do addon, para usar em players IPTV.
 
 ## Filmes e séries lançados
 
