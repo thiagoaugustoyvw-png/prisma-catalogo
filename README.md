@@ -2,18 +2,21 @@
 
 Plugin do Stremio com catálogo de **filmes e séries já lançados**, organizado nesta ordem:
 
-1. Lançamentos Prisma
-2. Lançamentos Séries Prisma
+1. Filmes Lançamentos Prisma
+2. Séries Lançamentos Prisma
 3. TV Ao Vivo Prisma
-4. Populares Prisma
-5. Populares Séries Prisma
-6. Filmes por gênero: Ação Prisma, Ficção Científica Prisma, Comédia Prisma, Drama Prisma, Terror Prisma, Animação Prisma, Família Prisma, Romance Prisma, Crime Prisma, Aventura Prisma, Fantasia Prisma, Suspense Prisma, Documentário Prisma, Mistério Prisma, Guerra Prisma e Faroeste Prisma
-7. Séries pelos mesmos gêneros, como Ação Séries Prisma
-8. Clássicos Prisma e Animações Prisma
+4. Filmes Populares Prisma
+5. Séries Populares Prisma
+6. Por streaming: Filmes Netflix, Séries Netflix, Filmes Amazon, Séries Amazon, Filmes Disney+, Séries Disney+, Filmes Max, Séries Max, Filmes Globoplay, Séries Globoplay, Filmes Paramount+, Séries Paramount+, Filmes Apple TV+, Séries Apple TV+, Filmes Claro tv+ e Séries Claro tv+ (catálogo do Brasil)
+7. Filmes por gênero: Filmes Ação Prisma, Filmes Ficção Científica Prisma, Filmes Comédia Prisma, Filmes Drama Prisma, Filmes Terror Prisma, Filmes Animação Prisma, Filmes Família Prisma, Filmes Romance Prisma, Filmes Crime Prisma, Filmes Aventura Prisma, Filmes Fantasia Prisma, Filmes Suspense Prisma, Filmes Documentário Prisma, Filmes Mistério Prisma, Filmes Guerra Prisma e Filmes Faroeste Prisma
+8. Séries pelos mesmos gêneros, como Séries Ação Prisma
+9. Filmes Clássicos Prisma e Filmes Animações Prisma
+
+Os catálogos por streaming mostram os títulos populares de cada serviço no Brasil. É só catálogo: a reprodução continua vindo dos outros addons/serviços instalados no Stremio.
 
 ## TV ao vivo (M3U/HLS)
 
-Na versão 2.1.0, os canais com sinal público em M3U/HLS reproduzem **direto no Stremio**: SBT, Band, RedeTV!, TV Cultura, TV Brasil, Canal Gov, Canal Educação, TV Câmara e SBT News. Cada um também mantém a opção reserva de abrir o serviço oficial da emissora.
+Desde a versão 2.1.0, os canais com sinal público em M3U/HLS reproduzem **direto no Stremio**: SBT, Band, RedeTV!, TV Cultura, TV Brasil, Canal Gov, Canal Educação, TV Câmara e SBT News. Cada um também mantém a opção reserva de abrir o serviço oficial da emissora.
 
 TV Globo (Globoplay) e Record (RecordPlus) protegem o sinal com conta gratuita e região, então continuam abrindo o serviço oficial.
 

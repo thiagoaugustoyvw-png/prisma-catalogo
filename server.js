@@ -57,21 +57,41 @@ function genreCatalogs(type) {
   return GENRES.map(([slug, pt]) => catalogDef(
     type,
     `prisma-${type}-${slug}`,
-    type === 'series' ? `${pt} Séries Prisma` : `${pt} Prisma`,
+    type === 'series' ? `Séries ${pt} Prisma` : `Filmes ${pt} Prisma`,
   ));
+}
+
+
+const STREAMINGS = [
+  ['netflix', 'Netflix', 'nfx'],
+  ['amazon', 'Amazon', 'prv'],
+  ['disney', 'Disney+', 'dnp'],
+  ['max', 'Max', 'mxx'],
+  ['globoplay', 'Globoplay', 'gop'],
+  ['paramount', 'Paramount+', 'pmp'],
+  ['apple', 'Apple TV+', 'atp'],
+  ['claro', 'Claro tv+', 'clv'],
+];
+
+function streamingCatalogs() {
+  return STREAMINGS.flatMap(([slug, name]) => [
+    catalogDef('movie', `prisma-movie-streaming-${slug}`, `Filmes ${name}`),
+    catalogDef('series', `prisma-series-streaming-${slug}`, `Séries ${name}`),
+  ]);
 }
 
 // A ordem abaixo é a ordem das fileiras no Stremio.
 const CATALOGS = [
-  catalogDef('movie', 'prisma-movie-lancamentos', 'Lançamentos Prisma'),
-  catalogDef('series', 'prisma-series-lancamentos', 'Lançamentos Séries Prisma'),
+  catalogDef('movie', 'prisma-movie-lancamentos', 'Filmes Lançamentos Prisma'),
+  catalogDef('series', 'prisma-series-lancamentos', 'Séries Lançamentos Prisma'),
   catalogDef('tv', 'prisma-canais-abertos', 'TV Ao Vivo Prisma'),
-  catalogDef('movie', 'prisma-movie-populares', 'Populares Prisma'),
-  catalogDef('series', 'prisma-series-populares', 'Populares Séries Prisma'),
+  catalogDef('movie', 'prisma-movie-populares', 'Filmes Populares Prisma'),
+  catalogDef('series', 'prisma-series-populares', 'Séries Populares Prisma'),
+  ...streamingCatalogs(),
   ...genreCatalogs('movie'),
   ...genreCatalogs('series'),
-  catalogDef('movie', 'prisma-classicos-livres', 'Clássicos Prisma'),
-  catalogDef('movie', 'prisma-animacoes-livres', 'Animações Prisma'),
+  catalogDef('movie', 'prisma-classicos-livres', 'Filmes Clássicos Prisma'),
+  catalogDef('movie', 'prisma-animacoes-livres', 'Filmes Animações Prisma'),
 ];
 
 const CHANNELS = [
@@ -215,7 +235,7 @@ async function fetchJson(url) {
   if (cached && Date.now() - cached.time < CACHE_TTL_MS) return cached.value;
 
   const response = await fetch(url, {
-    headers: { 'User-Agent': 'Prisma-Catalogo/2.0 (+Stremio addon)' },
+    headers: { 'User-Agent': 'Prisma-Catalogo/2.2 (+Stremio addon)' },
     signal: AbortSignal.timeout(20000),
   });
   if (!response.ok) throw new Error(`Fonte do catálogo respondeu HTTP ${response.status}`);
@@ -387,10 +407,97 @@ function catalogChannels(extra, origin) {
   return { metas: channels.slice(skip).map((channel) => channelMeta(channel, origin)) };
 }
 
+
+const JW_GENRES = {
+  act: 'Ação', ani: 'Animação', cmy: 'Comédia', crm: 'Crime', doc: 'Documentário',
+  drm: 'Drama', fam: 'Família', fnt: 'Fantasia', hrr: 'Terror', hst: 'História',
+  msc: 'Música', mys: 'Mistério', rma: 'Romance', scf: 'Ficção Científica',
+  spt: 'Esporte', trl: 'Suspense', war: 'Guerra', wsn: 'Faroeste', eur: 'Europeu',
+};
+
+async function catalogStreaming(type, slug, extra) {
+  const provider = STREAMINGS.find(([itemSlug]) => itemSlug === slug);
+  if (!provider) return { metas: [] };
+  const skip = Math.max(0, Number(extra.skip || 0) || 0);
+  const search = cleanText(extra.search, 120).toLowerCase();
+  const cacheKey = `justwatch:${type}:${slug}`;
+  let metas;
+  const cached = cache.get(cacheKey);
+  if (cached && Date.now() - cached.time < CACHE_TTL_MS) {
+    metas = cached.value;
+  } else {
+    const query = `query GetPopularTitles($country: Country!, $language: Language!, $first: Int!, $filter: TitleFilter) {
+      popularTitles(country: $country, first: $first, filter: $filter) {
+        edges { node { objectType content(country: $country, language: $language) {
+          title originalReleaseYear posterUrl shortDescription
+          externalIds { imdbId } genres { shortName } scoring { imdbScore }
+        } } }
+      }
+    }`;
+    const response = await fetch('https://apis.justwatch.com/graphql', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'User-Agent': 'Mozilla/5.0 (compatible; Prisma-Catalogo/2.2)',
+      },
+      body: JSON.stringify({
+        query,
+        variables: {
+          country: 'BR',
+          language: 'pt',
+          first: 100,
+          filter: { packages: [provider[2]], objectTypes: [type === 'series' ? 'SHOW' : 'MOVIE'] },
+        },
+      }),
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!response.ok) throw new Error(`Fonte do catálogo respondeu HTTP ${response.status}`);
+    const data = await response.json();
+    const edges = data && data.data && data.data.popularTitles ? data.data.popularTitles.edges || [] : [];
+    const seen = new Set();
+    metas = edges
+      .map((edge) => edge && edge.node && edge.node.content)
+      .filter((content) => content && content.title && content.externalIds && /^tt\d+$/.test(content.externalIds.imdbId || ''))
+      .filter((content) => {
+        if (seen.has(content.externalIds.imdbId)) return false;
+        seen.add(content.externalIds.imdbId);
+        return true;
+      })
+      .map((content) => {
+        const year = Number(content.originalReleaseYear) || undefined;
+        const poster = content.posterUrl
+          ? `https://images.justwatch.com${content.posterUrl.replace('{profile}', 's332').replace('{format}', 'jpg')}`
+          : undefined;
+        const score = content.scoring && Number(content.scoring.imdbScore);
+        return {
+          id: content.externalIds.imdbId,
+          type,
+          name: cleanText(content.title, 180),
+          poster,
+          posterShape: 'poster',
+          background: poster,
+          description: cleanText(content.shortDescription, 700) || undefined,
+          releaseInfo: year ? String(year) : undefined,
+          year,
+          genres: (content.genres || []).map((genre) => JW_GENRES[genre.shortName]).filter(Boolean),
+          imdbRating: score ? String(score) : undefined,
+        };
+      });
+    cache.set(cacheKey, { time: Date.now(), value: metas });
+  }
+  const filtered = search
+    ? metas.filter((meta) => meta.name.toLowerCase().includes(search))
+    : metas;
+  return { metas: filtered.slice(skip, skip + 100) };
+}
+
 async function catalog(type, catalogId, extra, origin) {
   if (type === 'tv' && catalogId === 'prisma-canais-abertos') return catalogChannels(extra, origin);
   if (catalogId === 'prisma-classicos-livres' || catalogId === 'prisma-animacoes-livres') {
     return catalogArchive(catalogId, extra);
+  }
+  if ((type === 'movie' || type === 'series') && catalogId.startsWith(`prisma-${type}-streaming-`)) {
+    return catalogStreaming(type, catalogId.slice(`prisma-${type}-streaming-`.length), extra);
   }
   if ((type === 'movie' || type === 'series') && catalogId.startsWith(`prisma-${type}-`)) {
     return catalogReleased(type, catalogId, extra);
@@ -540,9 +647,9 @@ function channelsPlaylist() {
 function manifest(origin) {
   return {
     id: 'br.prisma.catalogo.livre',
-    version: '2.1.0',
+    version: '2.2.0',
     name: 'Prisma Catálogo',
-    description: 'Plugin do Stremio com filmes e séries já lançados organizados em Lançamentos, Populares, Ação, Ficção Científica, Comédia, Drama e outros gêneros, canais de TV ao vivo com reprodução M3U/HLS direta no Stremio e clássicos livres. Sem torrent.',
+    description: 'Plugin do Stremio com filmes e séries já lançados organizados em Lançamentos, Populares, Ação, Ficção Científica, Comédia, Drama e outros gêneros, catálogos por streaming (Netflix, Amazon, Disney+, Max, Globoplay e outros), canais de TV ao vivo com reprodução M3U/HLS direta no Stremio e clássicos livres. Sem torrent.',
     logo: `${origin}/logo.jpg`,
     background: `${origin}/logo.jpg`,
     resources: [
@@ -631,7 +738,7 @@ const server = http.createServer(async (req, res) => {
       res.end(channelsPlaylist());
       return;
     }
-    if (pathname === '/health') return sendJson(res, 200, { ok: true, addon: 'Prisma Catálogo', version: '2.1.0' });
+    if (pathname === '/health') return sendJson(res, 200, { ok: true, addon: 'Prisma Catálogo', version: '2.2.0' });
     if (pathname === '/logo.jpg') {
       const candidates = [
         path.join(__dirname, 'public', 'logo.jpg'),
