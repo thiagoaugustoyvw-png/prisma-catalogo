@@ -7,9 +7,9 @@ Plugin do Stremio com catálogo de **filmes e séries já lançados**, organizad
 3. TV Ao Vivo Prisma
 4. Filmes Populares Prisma
 5. Séries Populares Prisma
-6. Por streaming: Filmes Netflix, Séries Netflix, Filmes Amazon, Séries Amazon, Filmes Disney+, Séries Disney+, Filmes Max, Séries Max, Filmes Globoplay, Séries Globoplay, Filmes Paramount+, Séries Paramount+, Filmes Apple TV+, Séries Apple TV+, Filmes Claro tv+ e Séries Claro tv+ (catálogo do Brasil)
-7. Filmes por gênero: Filmes Ação Prisma, Filmes Ficção Científica Prisma, Filmes Comédia Prisma, Filmes Drama Prisma, Filmes Terror Prisma, Filmes Animação Prisma, Filmes Família Prisma, Filmes Romance Prisma, Filmes Crime Prisma, Filmes Aventura Prisma, Filmes Fantasia Prisma, Filmes Suspense Prisma, Filmes Documentário Prisma, Filmes Mistério Prisma, Filmes Guerra Prisma e Filmes Faroeste Prisma
-8. Séries pelos mesmos gêneros, como Séries Ação Prisma
+6. Gêneros de filmes: Ação Prisma, Ficção Científica Prisma, Comédia Prisma, Drama Prisma, Terror Prisma, Animação Prisma, Família Prisma, Romance Prisma, Crime Prisma, Aventura Prisma, Fantasia Prisma, Suspense Prisma, Documentário Prisma, Mistério Prisma, Guerra Prisma e Faroeste Prisma
+7. Gêneros de séries, com os mesmos nomes exibidos: Ação Prisma, Ficção Científica Prisma etc.
+8. Por streaming: Filmes Netflix, Séries Netflix, Filmes Amazon, Séries Amazon, Filmes Disney+, Séries Disney+, Filmes Max, Séries Max, Filmes Globoplay, Séries Globoplay, Filmes Paramount+, Séries Paramount+, Filmes Apple TV+, Séries Apple TV+, Filmes Claro tv+ e Séries Claro tv+ (catálogo do Brasil)
 9. Filmes Clássicos Prisma e Filmes Animações Prisma
 
 Os catálogos por streaming mostram os títulos populares de cada serviço no Brasil. É só catálogo: a reprodução continua vindo dos outros addons/serviços instalados no Stremio.

@@ -57,7 +57,7 @@ function genreCatalogs(type) {
   return GENRES.map(([slug, pt]) => catalogDef(
     type,
     `prisma-${type}-${slug}`,
-    type === 'series' ? `Séries ${pt} Prisma` : `Filmes ${pt} Prisma`,
+    `${pt} Prisma`,
   ));
 }
 
@@ -87,9 +87,9 @@ const CATALOGS = [
   catalogDef('tv', 'prisma-canais-abertos', 'TV Ao Vivo Prisma'),
   catalogDef('movie', 'prisma-movie-populares', 'Filmes Populares Prisma'),
   catalogDef('series', 'prisma-series-populares', 'Séries Populares Prisma'),
-  ...streamingCatalogs(),
   ...genreCatalogs('movie'),
   ...genreCatalogs('series'),
+  ...streamingCatalogs(),
   catalogDef('movie', 'prisma-classicos-livres', 'Filmes Clássicos Prisma'),
   catalogDef('movie', 'prisma-animacoes-livres', 'Filmes Animações Prisma'),
 ];
@@ -647,7 +647,7 @@ function channelsPlaylist() {
 function manifest(origin) {
   return {
     id: 'br.prisma.catalogo.livre',
-    version: '2.2.0',
+    version: '2.2.1',
     name: 'Prisma Catálogo',
     description: 'Plugin do Stremio com filmes e séries já lançados organizados em Lançamentos, Populares, Ação, Ficção Científica, Comédia, Drama e outros gêneros, catálogos por streaming (Netflix, Amazon, Disney+, Max, Globoplay e outros), canais de TV ao vivo com reprodução M3U/HLS direta no Stremio e clássicos livres. Sem torrent.',
     logo: `${origin}/logo.jpg`,
@@ -738,7 +738,7 @@ const server = http.createServer(async (req, res) => {
       res.end(channelsPlaylist());
       return;
     }
-    if (pathname === '/health') return sendJson(res, 200, { ok: true, addon: 'Prisma Catálogo', version: '2.2.0' });
+    if (pathname === '/health') return sendJson(res, 200, { ok: true, addon: 'Prisma Catálogo', version: '2.2.1' });
     if (pathname === '/logo.jpg') {
       const candidates = [
         path.join(__dirname, 'public', 'logo.jpg'),
