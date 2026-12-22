@@ -644,21 +644,98 @@ function channelsPlaylist() {
   return `${lines.join('\n')}\n`;
 }
 
+// ---- Trailers em português (YouTube) ----
+async function youtubeSearch(query) {
+  const cacheKey = `yt:${query}`;
+  const cached = cache.get(cacheKey);
+  if (cached && Date.now() - cached.time < CACHE_TTL_MS * 6) return cached.value;
+  const response = await fetch('https://www.youtube.com/youtubei/v1/search?prettyPrint=false', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0' },
+    body: JSON.stringify({
+      context: { client: { clientName: 'WEB', clientVersion: '2.20241201.00.00', hl: 'pt', gl: 'BR' } },
+      query,
+    }),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) return [];
+  const data = await response.json();
+  const results = [];
+  const walk = (node) => {
+    if (!node || typeof node !== 'object') return;
+    if (node.videoRenderer && node.videoRenderer.videoId) {
+      const title = (node.videoRenderer.title.runs || []).map((run) => run.text).join('');
+      results.push({ videoId: node.videoRenderer.videoId, title });
+    }
+    Object.values(node).forEach(walk);
+  };
+  walk(data);
+  cache.set(cacheKey, { time: Date.now(), value: results });
+  return results;
+}
+
+async function trailerStreams(type, rawId) {
+  const imdbId = rawId.split(':')[0];
+  let name = '';
+  let year = '';
+  try {
+    const data = await fetchJson(`https://v3-cinemeta.strem.io/meta/${type}/${imdbId}.json`);
+    name = (data.meta && data.meta.name) || '';
+    year = (data.meta && (data.meta.year || data.meta.releaseInfo)) || '';
+  } catch (error) { /* sem metadados, sem trailer */ }
+  if (!name) return { streams: [] };
+
+  const queries = [
+    `${name} ${year} trailer dublado`.trim(),
+    `${name} trailer oficial legendado`,
+    `${name} ${year} trailer`.trim(),
+  ];
+  const seen = new Set();
+  const candidates = [];
+  for (const query of queries) {
+    let found = [];
+    try { found = await youtubeSearch(query); } catch (error) { found = []; }
+    found.slice(0, 8).forEach((video) => {
+      if (seen.has(video.videoId)) return;
+      seen.add(video.videoId);
+      const title = video.title.toLowerCase();
+      if (!title.includes('trailer') && !title.includes('teaser')) return;
+      if (/react|reaction|review|análise|analise|crítica|critica|explicado|final explicado/.test(title)) return;
+      let score = 0;
+      if (title.includes('dublado')) score += 40;
+      if (title.includes('legendado')) score += 30;
+      if (title.includes('oficial')) score += 10;
+      if (year && title.includes(String(year))) score += 5;
+      candidates.push({ ...video, score });
+    });
+    if (candidates.some((video) => video.score >= 30)) break;
+  }
+  candidates.sort((a, b) => b.score - a.score);
+  return {
+    streams: candidates.slice(0, 3).map((video) => ({
+      name: 'Prisma Trailer',
+      title: `🎬 Trailer em português\n${video.title}`,
+      ytId: video.videoId,
+      behaviorHints: { notWebReady: true },
+    })),
+  };
+}
+
 function manifest(origin) {
   return {
     id: 'br.prisma.catalogo.livre',
-    version: '2.2.1',
+    version: '2.3.0',
     name: 'Prisma Catálogo',
-    description: 'Plugin do Stremio com filmes e séries já lançados organizados em Lançamentos, Populares, Ação, Ficção Científica, Comédia, Drama e outros gêneros, catálogos por streaming (Netflix, Amazon, Disney+, Max, Globoplay e outros), canais de TV ao vivo com reprodução M3U/HLS direta no Stremio e clássicos livres. Sem torrent.',
+    description: 'Plugin do Stremio com filmes e séries já lançados organizados em Lançamentos, Populares, Ação, Ficção Científica, Comédia, Drama e outros gêneros, catálogos por streaming (Netflix, Amazon, Disney+, Max, Globoplay e outros), canais de TV ao vivo com reprodução M3U/HLS direta no Stremio, trailers em português e clássicos livres. Sem torrent.',
     logo: `${origin}/logo.jpg`,
     background: `${origin}/logo.jpg`,
     resources: [
       { name: 'catalog', types: ['movie', 'series', 'tv'] },
       { name: 'meta', types: ['movie', 'tv'], idPrefixes: [ID_PREFIX, TV_PREFIX] },
-      { name: 'stream', types: ['movie', 'tv'], idPrefixes: [ID_PREFIX, TV_PREFIX] },
+      { name: 'stream', types: ['movie', 'series', 'tv'], idPrefixes: [ID_PREFIX, TV_PREFIX, 'tt'] },
     ],
     types: ['movie', 'series', 'tv'],
-    idPrefixes: [ID_PREFIX, TV_PREFIX],
+    idPrefixes: [ID_PREFIX, TV_PREFIX, 'tt'],
     catalogs: CATALOGS,
     behaviorHints: {
       configurable: false,
@@ -738,7 +815,7 @@ const server = http.createServer(async (req, res) => {
       res.end(channelsPlaylist());
       return;
     }
-    if (pathname === '/health') return sendJson(res, 200, { ok: true, addon: 'Prisma Catálogo', version: '2.2.1' });
+    if (pathname === '/health') return sendJson(res, 200, { ok: true, addon: 'Prisma Catálogo', version: '2.3.0' });
     if (pathname === '/logo.jpg') {
       const candidates = [
         path.join(__dirname, 'public', 'logo.jpg'),
@@ -767,6 +844,10 @@ const server = http.createServer(async (req, res) => {
       if (!channel) return sendJson(res, 200, resource === 'stream' ? { streams: [] } : { meta: null });
       if (resource === 'meta') return sendJson(res, 200, { meta: channelMeta(channel, origin) });
       return sendJson(res, 200, channelStream(channel));
+    }
+
+    if (rawId.startsWith('tt') && resource === 'stream' && (type === 'movie' || type === 'series')) {
+      return sendJson(res, 200, await trailerStreams(type, rawId));
     }
 
     if (!rawId.startsWith(ID_PREFIX)) {

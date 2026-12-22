@@ -76,3 +76,7 @@ No Stremio do mesmo computador, esse endereço pode ser usado para teste. Para c
 - `package.json` — comando de início;
 - `render.yaml` — publicação no Render;
 - `public/logo.jpg` — logo do Prisma.
+
+## Trailers em português
+
+Ao abrir um filme ou série, o addon mostra a opção **Prisma Trailer** com trailer dublado ou legendado em português (YouTube), quando disponível.

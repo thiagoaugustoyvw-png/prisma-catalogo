@@ -1,5 +1,5 @@
 {
-  "description": "Plugin de catálogo para Stremio: filmes, séries, gêneros e canais abertos oficiais, sem torrent",
+  "description": "Plugin de cat\u00e1logo para Stremio: filmes, s\u00e9ries, g\u00eaneros e canais abertos oficiais, sem torrent",
   "engines": {
     "node": ">=18"
   },
@@ -10,5 +10,5 @@
     "check": "node --check server.js",
     "start": "node server.js"
   },
-  "version": "2.2.1"
+  "version": "2.3.0"
 }
