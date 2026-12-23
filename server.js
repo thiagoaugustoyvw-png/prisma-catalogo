@@ -706,6 +706,15 @@ async function trailerStreams(type, rawId) {
       if (title.includes('legendado')) score += 30;
       if (title.includes('oficial')) score += 10;
       if (year && title.includes(String(year))) score += 5;
+      const partOf = (text) => {
+        const m = text.toLowerCase().match(/(?:parte|part)\s*(\d|um|dois|três|tres|quatro|one|two|three|four)|\b(ii|iii|iv)\b|\s(2|3|4)(?:\s|:|$)/);
+        if (!m) return '';
+        const map = { um:'1', one:'1', dois:'2', two:'2', 'três':'3', tres:'3', three:'3', quatro:'4', four:'4', ii:'2', iii:'3', iv:'4' };
+        return map[m[1] || m[2]] || m[1] || m[3] || '';
+      };
+      const wantedPart = partOf(name); const foundPart = partOf(title);
+      if (foundPart && wantedPart && foundPart !== wantedPart) score -= 80;
+      if (foundPart && !wantedPart) score -= 40;
       candidates.push({ ...video, score });
     });
     if (candidates.some((video) => video.score >= 30)) break;
@@ -724,7 +733,7 @@ async function trailerStreams(type, rawId) {
 function manifest(origin) {
   return {
     id: 'br.prisma.catalogo.livre',
-    version: '2.4.1',
+    version: '2.4.2',
     name: 'Prisma Catálogo',
     description: 'Plugin do Stremio com filmes e séries já lançados organizados em Lançamentos, Populares, Ação, Ficção Científica, Comédia, Drama e outros gêneros, catálogos por streaming (Netflix, Amazon, Disney+, Max, Globoplay e outros), canais de TV ao vivo com reprodução M3U/HLS direta no Stremio, trailers em português e clássicos livres. Sem torrent.',
     logo: `${origin}/logo.jpg`,
@@ -815,7 +824,7 @@ const server = http.createServer(async (req, res) => {
       res.end(channelsPlaylist());
       return;
     }
-    if (pathname === '/health') return sendJson(res, 200, { ok: true, addon: 'Prisma Catálogo', version: '2.4.1' });
+    if (pathname === '/health') return sendJson(res, 200, { ok: true, addon: 'Prisma Catálogo', version: '2.4.2' });
     if (pathname === '/logo.jpg') {
       const candidates = [
         path.join(__dirname, 'public', 'logo.jpg'),
