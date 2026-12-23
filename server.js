@@ -13,22 +13,22 @@ const CACHE_TTL_MS = 10 * 60 * 1000;
 const cache = new Map();
 
 const GENRES = [
-  ['acao', 'Ação', 'Action'],
-  ['ficcao-cientifica', 'Ficção Científica', 'Sci-Fi'],
-  ['comedia', 'Comédia', 'Comedy'],
-  ['drama', 'Drama', 'Drama'],
-  ['terror', 'Terror', 'Horror'],
-  ['animacao', 'Animação', 'Animation'],
-  ['familia', 'Família', 'Family'],
-  ['romance', 'Romance', 'Romance'],
-  ['crime', 'Crime', 'Crime'],
-  ['aventura', 'Aventura', 'Adventure'],
-  ['fantasia', 'Fantasia', 'Fantasy'],
-  ['suspense', 'Suspense', 'Thriller'],
-  ['documentario', 'Documentário', 'Documentary'],
-  ['misterio', 'Mistério', 'Mystery'],
-  ['guerra', 'Guerra', 'War'],
-  ['faroeste', 'Faroeste', 'Western'],
+  ['acao', 'Ação', 'Action', '▶️'],
+  ['ficcao-cientifica', 'Ficção Científica', 'Sci-Fi', '🚀'],
+  ['comedia', 'Comédia', 'Comedy', '🎭'],
+  ['drama', 'Drama', 'Drama', '🎭'],
+  ['terror', 'Terror', 'Horror', '👻'],
+  ['animacao', 'Animação', 'Animation', '🍿'],
+  ['familia', 'Família', 'Family', '👨‍👩‍👧'],
+  ['romance', 'Romance', 'Romance', '❤️'],
+  ['crime', 'Crime', 'Crime', '🔍'],
+  ['aventura', 'Aventura', 'Adventure', '🧭'],
+  ['fantasia', 'Fantasia', 'Fantasy', '🏰'],
+  ['suspense', 'Suspense', 'Thriller', '👁️'],
+  ['documentario', 'Documentário', 'Documentary', '🌍'],
+  ['misterio', 'Mistério', 'Mystery', '❓'],
+  ['guerra', 'Guerra', 'War', '🪖'],
+  ['faroeste', 'Faroeste', 'Western', '🤠'],
 ];
 
 const GENRE_PT = Object.fromEntries(GENRES.map(([, pt, en]) => [en, pt]));
@@ -54,44 +54,44 @@ function catalogDef(type, id, name) {
 }
 
 function genreCatalogs(type) {
-  return GENRES.map(([slug, pt]) => catalogDef(
+  return GENRES.map(([slug, pt, , icon]) => catalogDef(
     type,
     `prisma-${type}-${slug}`,
-    `${pt} Prisma`,
+    `${icon} ${pt}`,
   ));
 }
 
 
 const STREAMINGS = [
-  ['netflix', 'Netflix', 'nfx'],
-  ['amazon', 'Amazon', 'prv'],
-  ['disney', 'Disney+', 'dnp'],
-  ['max', 'Max', 'mxx'],
-  ['globoplay', 'Globoplay', 'gop'],
-  ['paramount', 'Paramount+', 'pmp'],
-  ['apple', 'Apple TV+', 'atp'],
-  ['claro', 'Claro tv+', 'clv'],
+  ['netflix', 'Netflix', 'nfx', '🔴'],
+  ['amazon', 'Amazon', 'prv', '🟠'],
+  ['disney', 'Disney+', 'dnp', '🔵'],
+  ['max', 'Max', 'mxx', '🟣'],
+  ['globoplay', 'Globoplay', 'gop', '🌐'],
+  ['paramount', 'Paramount+', 'pmp', '⭐'],
+  ['apple', 'Apple TV+', 'atp', '🍎'],
+  ['claro', 'Claro tv+', 'clv', '🟥'],
 ];
 
 function streamingCatalogs() {
-  return STREAMINGS.flatMap(([slug, name]) => [
-    catalogDef('movie', `prisma-movie-streaming-${slug}`, `Filmes ${name}`),
-    catalogDef('series', `prisma-series-streaming-${slug}`, `Séries ${name}`),
+  return STREAMINGS.flatMap(([slug, name, , icon]) => [
+    catalogDef('movie', `prisma-movie-streaming-${slug}`, `${icon} Filmes ${name}`),
+    catalogDef('series', `prisma-series-streaming-${slug}`, `${icon} Séries ${name}`),
   ]);
 }
 
 // A ordem abaixo é a ordem das fileiras no Stremio.
 const CATALOGS = [
-  catalogDef('movie', 'prisma-movie-lancamentos', 'Filmes Lançamentos Prisma'),
-  catalogDef('series', 'prisma-series-lancamentos', 'Séries Lançamentos Prisma'),
-  catalogDef('tv', 'prisma-canais-abertos', 'TV Ao Vivo Prisma'),
-  catalogDef('movie', 'prisma-movie-populares', 'Filmes Populares Prisma'),
-  catalogDef('series', 'prisma-series-populares', 'Séries Populares Prisma'),
+  catalogDef('movie', 'prisma-movie-lancamentos', '🎬 Filmes Lançamentos'),
+  catalogDef('series', 'prisma-series-lancamentos', '📺 Séries Lançamentos'),
+  catalogDef('tv', 'prisma-canais-abertos', '📡 TV Ao Vivo'),
+  catalogDef('movie', 'prisma-movie-populares', '⭐ Filmes Populares'),
+  catalogDef('series', 'prisma-series-populares', '⭐ Séries Populares'),
   ...genreCatalogs('movie'),
   ...genreCatalogs('series'),
   ...streamingCatalogs(),
-  catalogDef('movie', 'prisma-classicos-livres', 'Filmes Clássicos Prisma'),
-  catalogDef('movie', 'prisma-animacoes-livres', 'Filmes Animações Prisma'),
+  catalogDef('movie', 'prisma-classicos-livres', '🎞️ Filmes Clássicos'),
+  catalogDef('movie', 'prisma-animacoes-livres', '🕶️ Filmes Animações'),
 ];
 
 const CHANNELS = [
@@ -638,7 +638,7 @@ function channelStream(channel) {
 function channelsPlaylist() {
   const lines = ['#EXTM3U'];
   CHANNELS.filter((channel) => channel.m3u).forEach((channel) => {
-    lines.push(`#EXTINF:-1 group-title="TV Ao Vivo Prisma",${channel.name}`);
+    lines.push(`#EXTINF:-1 group-title="TV Ao Vivo",${channel.name}`);
     lines.push(channel.m3u);
   });
   return `${lines.join('\n')}\n`;
@@ -724,7 +724,7 @@ async function trailerStreams(type, rawId) {
 function manifest(origin) {
   return {
     id: 'br.prisma.catalogo.livre',
-    version: '2.3.0',
+    version: '2.4.0',
     name: 'Prisma Catálogo',
     description: 'Plugin do Stremio com filmes e séries já lançados organizados em Lançamentos, Populares, Ação, Ficção Científica, Comédia, Drama e outros gêneros, catálogos por streaming (Netflix, Amazon, Disney+, Max, Globoplay e outros), canais de TV ao vivo com reprodução M3U/HLS direta no Stremio, trailers em português e clássicos livres. Sem torrent.',
     logo: `${origin}/logo.jpg`,
@@ -815,7 +815,7 @@ const server = http.createServer(async (req, res) => {
       res.end(channelsPlaylist());
       return;
     }
-    if (pathname === '/health') return sendJson(res, 200, { ok: true, addon: 'Prisma Catálogo', version: '2.3.0' });
+    if (pathname === '/health') return sendJson(res, 200, { ok: true, addon: 'Prisma Catálogo', version: '2.4.0' });
     if (pathname === '/logo.jpg') {
       const candidates = [
         path.join(__dirname, 'public', 'logo.jpg'),
