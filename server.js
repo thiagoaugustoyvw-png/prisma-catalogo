@@ -675,6 +675,40 @@ async function youtubeSearch(query) {
   return results;
 }
 
+
+async function dailymotionTrailer(name, ytTitle) {
+  try {
+    const base = (ytTitle || '').split(/[|\-–]/)[0].replace(/trailer.*$/i, '').trim();
+    const queries = [...new Set([base, name].filter(Boolean))];
+    let list = [];
+    for (const query of queries) {
+      const q = encodeURIComponent(`${query} trailer dublado`);
+      const data = await fetchJson(`https://api.dailymotion.com/videos?search=${q}&fields=id,title&limit=5`);
+      list = list.concat(data.list || []);
+      if (list.some((v) => v.title.toLowerCase().includes('dublado'))) break;
+    }
+    const data = { list };
+    const partOf = (text) => {
+      const m = text.toLowerCase().match(/(?:parte|part)\s*(\d|um|dois|três|tres|quatro|one|two|three|four)|\b(ii|iii|iv)\b|\s(2|3|4)(?:\s|:|$)/);
+      if (!m) return '';
+      const map = { um:'1', one:'1', dois:'2', two:'2', 'três':'3', tres:'3', three:'3', quatro:'4', four:'4', ii:'2', iii:'3', iv:'4' };
+      return map[m[1] || m[2]] || m[1] || m[3] || '';
+    };
+    const wanted = partOf(name);
+    const hit = (data.list || []).find((v) => {
+      const t = v.title.toLowerCase();
+      if (!t.includes('trailer') || !t.includes('dublado')) return false;
+      const found = partOf(t);
+      return !(found && wanted && found !== wanted) && !(found && !wanted);
+    });
+    if (!hit) return null;
+    const meta = await fetchJson(`https://www.dailymotion.com/player/metadata/video/${hit.id}`);
+    const auto = meta.qualities && meta.qualities.auto && meta.qualities.auto[0];
+    if (!auto || !auto.url) return null;
+    return { name: 'Prisma Trailer', title: `🎬 Trailer dublado (Dailymotion)\n${hit.title}`, url: auto.url, behaviorHints: { notWebReady: true } };
+  } catch (error) { return null; }
+}
+
 async function trailerStreams(type, rawId) {
   const imdbId = rawId.split(':')[0];
   let name = '';
@@ -721,20 +755,21 @@ async function trailerStreams(type, rawId) {
     if (candidates.some((video) => video.score >= 30)) break;
   }
   candidates.sort((a, b) => b.score - a.score);
+  const dm = await dailymotionTrailer(name, candidates[0] && candidates[0].title);
   return {
-    streams: candidates.slice(0, 3).map((video) => ({
+    streams: [...(dm ? [dm] : []), ...candidates.slice(0, 3).map((video) => ({
       name: 'Prisma Trailer',
       title: `🎬 Trailer em português\n${video.title}`,
       ytId: video.videoId,
       behaviorHints: { notWebReady: true },
-    })),
+    }))],
   };
 }
 
 function manifest(origin) {
   return {
     id: 'br.prisma.catalogo.livre',
-    version: '2.4.3',
+    version: '2.4.4',
     name: 'Prisma Catálogo',
     description: 'Plugin do Stremio com filmes e séries já lançados organizados em Lançamentos, Populares, Ação, Ficção Científica, Comédia, Drama e outros gêneros, catálogos por streaming (Netflix, Amazon, Disney+, Max, Globoplay e outros), canais de TV ao vivo com reprodução M3U/HLS direta no Stremio, trailers em português e clássicos livres. Sem torrent.',
     logo: `${origin}/logo.jpg`,
@@ -830,7 +865,7 @@ const server = http.createServer(async (req, res) => {
       res.end(channelsPlaylist());
       return;
     }
-    if (pathname === '/health') return sendJson(res, 200, { ok: true, addon: 'Prisma Catálogo', version: '2.4.3' });
+    if (pathname === '/health') return sendJson(res, 200, { ok: true, addon: 'Prisma Catálogo', version: '2.4.4' });
     if (pathname === '/logo.jpg') {
       const candidates = [
         path.join(__dirname, 'public', 'logo.jpg'),
