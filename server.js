@@ -88,7 +88,6 @@ const CATALOGS = [
   catalogDef('series', 'prisma-series-lancamentos-dublados', '■ Séries Lançamentos Dublados'),
   catalogDef('movie', 'prisma-movie-lancamentos', '▶ Filmes Lançamentos'),
   catalogDef('series', 'prisma-series-lancamentos', '■ Séries Lançamentos'),
-  catalogDef('tv', 'prisma-canais-abertos', '● TV Ao Vivo'),
   catalogDef('movie', 'prisma-movie-populares', '★ Filmes Populares'),
   catalogDef('series', 'prisma-series-populares', '★ Séries Populares'),
   ...genreCatalogs('movie'),
@@ -772,7 +771,7 @@ async function trailerStreams(type, rawId) {
 function manifest(origin) {
   return {
     id: 'br.prisma.catalogo.livre',
-    version: '2.5.0',
+    version: '2.5.2',
     name: 'Prisma Catálogo',
     description: 'Plugin do Stremio com filmes e séries já lançados organizados em Lançamentos, Populares, Ação, Ficção Científica, Comédia, Drama e outros gêneros, catálogos por streaming (Netflix, Amazon, Disney+, Max, Globoplay e outros), canais de TV ao vivo com reprodução M3U/HLS direta no Stremio, trailers em português e clássicos livres. Sem torrent.',
     logo: `${origin}/logo.jpg`,
@@ -784,7 +783,7 @@ function manifest(origin) {
     ],
     types: ['movie', 'series', 'tv'],
     idPrefixes: [ID_PREFIX, TV_PREFIX, 'tt'],
-    catalogs: CATALOGS,
+    catalogs: CATALOGS.map((c) => { const g = GENRES.find(([slug]) => c.id.endsWith('-' + slug)); return g ? { ...c, icon: `${origin}/icones/${g[0]}.png` } : c; }),
     behaviorHints: {
       configurable: false,
       configurationRequired: false,
@@ -829,6 +828,9 @@ function landing(origin) {
 <p>Filmes e séries já lançados por Lançamentos, Populares, Ação, Ficção Científica e outros gêneros, canais abertos oficiais e clássicos livres no Stremio, sem torrent.</p>
 <a class="button" href="${installUrl}">Instalar no Stremio</a>
 <code>${manifestUrl}</code>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:28px">
+${GENRES.map(([slug, pt]) => `<figure style="margin:0"><img src="/icones/${slug}.png" alt="${pt}" style="width:72px;height:72px;object-fit:contain;border-radius:0;box-shadow:none"><figcaption style="color:#d6d6e2;font-size:14px;margin-top:6px">${pt}</figcaption></figure>`).join('')}
+</div>
 <p>Se o botão não abrir, copie o endereço acima e cole na busca de addons do Stremio.</p>
 </main></body></html>`;
 }
@@ -874,7 +876,7 @@ const server = http.createServer(async (req, res) => {
       res.end(channelsPlaylist());
       return;
     }
-    if (pathname === '/health') return sendJson(res, 200, { ok: true, addon: 'Prisma Catálogo', version: '2.5.0' });
+    if (pathname === '/health') return sendJson(res, 200, { ok: true, addon: 'Prisma Catálogo', version: '2.5.2' });
     if (pathname === '/logo.jpg') {
       const candidates = [
         path.join(__dirname, 'public', 'logo.jpg'),
